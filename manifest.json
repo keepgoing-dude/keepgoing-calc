@@ -1,0 +1,24 @@
+{
+  "name": "물타기 계산기 - 킵고잉",
+  "short_name": "물타기 계산기",
+  "description": "주식·코인 물타기 평단가, 본전 상승률, 세후 목표 수익률 1초 계산기",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

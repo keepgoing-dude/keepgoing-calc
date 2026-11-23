@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>물타기 계산기 · 킵고잉</title>
+  <meta name="description" content="주식·코인 물타기 평단가, 본전 상승률, 목표 수익률 1초 계산기" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="물타기 계산기" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-2: #1a2642;
+      --border: #253456;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #f87171;
+      --gold: #fbbf24;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom));
+      min-height: 100vh;
+    }
+    .wrap { max-width: 480px; margin: 0 auto; padding-top: 14px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      display: grid; place-items: center; font-weight: 800; font-size: 18px; color: #fff;
+    }
+    h1 { font-size: 18px; margin: 0; font-weight: 700; letter-spacing: -0.3px; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .unit-toggle {
+      display: flex; background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 3px; gap: 2px;
+    }
+    .unit-btn {
+      border: 0; background: transparent; color: var(--muted);
+      font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 7px; cursor: pointer;
+    }
+    .unit-btn.active { background: var(--accent); color: #061224; }
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--card); padding: 5px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .tab {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 10px 6px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab.active { background: var(--card-2); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 13px; font-weight: 700; color: var(--accent);
+      margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .row:last-child { margin-bottom: 0; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%; background: #0d1526; border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 11px 12px;
+      font-size: 16px; font-weight: 600; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .quick-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .chip {
+      background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+      font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 8px; cursor: pointer;
+    }
+    .chip:active { transform: scale(0.97); }
+    .result-box {
+      background: linear-gradient(145deg, #16223d, #10192e);
+      border: 1px solid #2b4270; border-radius: 16px; padding: 16px; margin-bottom: 12px;
+    }
+    .main-metric { text-align: center; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .main-label { font-size: 12px; color: var(--muted); }
+    .main-val { font-size: 28px; font-weight: 800; color: var(--gold); margin-top: 4px; letter-spacing: -0.5px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    .stat-label { font-size: 11px; color: var(--muted); }
+    .stat-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
+    .up { color: var(--accent-2); }
+    .down { color: var(--danger); }
+    .btn-primary {
+      width: 100%; border: 0; background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #fff; font-size: 15px; font-weight: 700; padding: 13px;
+      border-radius: 12px; cursor: pointer; margin-top: 6px;
+    }
+    .btn-ghost {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      font-size: 12px; padding: 5px 9px; border-radius: 8px; cursor: pointer;
+    }
+    .memo-item {
+      background: #0d1526; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .memo-title { font-size: 14px; font-weight: 700; }
+    .memo-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    footer { text-align: center; font-size: 11px; color: #64748b; margin-top: 16px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">K</div>
+        <div>
+          <h1>물타기 계산기</h1>
+          <div class="sub">킵고잉 1초 투자 계산기</div>
+        </div>
+      </div>
+      <div class="unit-toggle">
+        <button class="unit-btn active" data-curr="KRW" onclick="setCurrency('KRW')">원(₩)</button>
+        <button class="unit-btn" data-curr="USD" onclick="setCurrency('USD')">달러($)</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('avg', this)">물타기 계산</button>
+      <button class="tab" onclick="switchTab('target', this)">목표 수익률</button>
+      <button class="tab" onclick="switchTab('memo', this)">저장 기록</button>
+    </div>
+
+    <!-- 1. 물타기 계산 -->
+    <section id="tab-avg" class="panel active">
+      <div class="card">
+        <div class="card-title">
+          <span>현재 보유</span>
+          <button class="btn-ghost" onclick="resetAvg()">초기화</button>
+        </div>
+        <div class="row">
+          <div>
+            <label>현재 평단가</label>
+            <input type="number" id="curPrice" inputmode="decimal" placeholder="70000" oninput="calcAvg()" />
+          </div>
+          <div>
+            <label>보유 수량</label>
+            <input type="number" id="curQty" inputmode="decimal" placeholder="100" oninput="calcAvg()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>추가 매수 (물타기)</span></div>
+        <div class="row">
+          <div>
+            <label>추가 매수가</label>
+            <input type="number" id="addPrice" inputmode="decimal" placeholder="55000" oninput="calcAvg()" />
+          </div>
+          <div>
+            <label>추가 수량</label>
+            <input type="number" id="addQty" inputmode="decimal" placeholder="100" oninput="calcAvg()" />
+          </div>
+        </div>
+        <div class="quick-row">
+          <button class="chip" onclick="quickAdd(0.5)">보유량의 50%</button>
+          <button class="chip" onclick="quickAdd(1)">보유량 1배(동일)</button>
+          <button class="chip" onclick="quickAdd(2)">보유량 2배</button>
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div class="main-metric">
+          <div class="main-label">예상 새 평균단가</div>
+          <div class="main-val" id="resNewAvg">-</div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="stat-label">총 보유 수량</div>
+            <div class="stat-val" id="resTotalQty">-</div>
+          </div>
+          <div>
+            <div class="stat-label">총 투자금액</div>
+            <div class="stat-val" id="resTotalAmt">-</div>
+          </div>
+          <div>
+            <div class="stat-label">본전까지 상승 필요</div>
+            <div class="stat-val down" id="resNeedUp">-</div>
+          </div>
+          <div>
+            <div class="stat-label">평단가 인하 효과</div>
+            <div class="stat-val up" id="resDropPct">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <label>종목명 메모 (선택)</label>
+        <input type="text" id="avgName" placeholder="예: 삼성전자 / 비트코인" />
+        <button class="btn-primary" onclick="saveMemo()">이 계산 결과 저장하기</button>
+      </div>
+    </section>
+
+    <!-- 2. 목표 수익률 -->
+    <section id="tab-target" class="panel">
+      <div class="card">
+        <div class="card-title"><span>매수 · 매도 조건</span></div>
+        <div class="row">
+          <div>
+            <label>내 평단가</label>
+            <input type="number" id="tBuy" inputmode="decimal" placeholder="60000" oninput="calcTarget()" />
+          </div>
+          <div>
+            <label>보유 수량</label>
+            <input type="number" id="tQty" inputmode="decimal" placeholder="100" oninput="calcTarget()" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>목표 매도가</label>
+            <input type="number" id="tSell" inputmode="decimal" placeholder="72000" oninput="calcTarget()" />
+          </div>
+          <div>
+            <label>수수료·세금 프리셋</label>
+            <select id="tFee" onchange="calcTarget()">
+              <option value="0.0023">국내주식 (약 0.23%)</option>
+              <option value="0.0025">해외주식 수수료 (0.25%)</option>
+              <option value="0.001">코인 왕복 (약 0.10%)</option>
+              <option value="0">수수료 미포함 (0%)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div class="main-metric">
+          <div class="main-label">예상 순수익 (수수료 반영)</div>
+          <div class="main-val" id="tNetProfit">-</div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="stat-label">실제 수익률</div>
+            <div class="stat-val" id="tNetPct">-</div>
+          </div>
+          <div>
+            <div class="stat-label">최종 예상 평가금</div>
+            <div class="stat-val" id="tFinalAmt">-</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 저장 기록 -->
+    <section id="tab-memo" class="panel">
+      <div class="card">
+        <div class="card-title">
+          <span>내 폰에 저장된 계산 기록</span>
+          <button class="btn-ghost" onclick="clearMemos()">전체 삭제</button>
+        </div>
+        <div id="memoList"></div>
+      </div>
+    </section>
+
+    <footer>
+      사파리 공유 버튼 → <b>홈 화면에 추가</b>를 누르면 앱처럼 바로 실행됩니다.<br/>
+      모든 계산과 메모는 내 기기 안에서만 저장됩니다. (KeepGoing)
+    </footer>
+  </div>
+
+  <script>
+    let currency = 'KRW';
+    const STORAGE_KEY = 'keepgoing_calc_memos_v1';
+
+    function fmt(n) {
+      if (!isFinite(n)) return '-';
+      if (currency === 'USD') {
+        return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function setCurrency(c) {
+      currency = c;
+      document.querySelectorAll('.unit-btn').forEach(b => b.classList.toggle('active', b.dataset.curr === c));
+      calcAvg();
+      calcTarget();
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + id).classList.add('active');
+      if (id === 'memo') renderMemos();
+    }
+
+    function quickAdd(mult) {
+      const q = parseFloat(document.getElementById('curQty').value);
+      if (q > 0) {
+        document.getElementById('addQty').value = (q * mult).toFixed(currency === 'USD' ? 4 : 0).replace(/\.0+$/, '');
+        calcAvg();
+      }
+    }
+
+    function resetAvg() {
+      ['curPrice', 'curQty', 'addPrice', 'addQty', 'avgName'].forEach(id => document.getElementById(id).value = '');
+      calcAvg();
+    }
+
+    function calcAvg() {
+      const cp = parseFloat(document.getElementById('curPrice').value) || 0;
+      const cq = parseFloat(document.getElementById('curQty').value) || 0;
+      const ap = parseFloat(document.getElementById('addPrice').value) || 0;
+      const aq = parseFloat(document.getElementById('addQty').value) || 0;
+      const totalQ = cq + aq;
+      const totalA = cp * cq + ap * aq;
+      if (totalQ <= 0 || totalA <= 0) {
+        ['resNewAvg', 'resTotalQty', 'resTotalAmt', 'resNeedUp', 'resDropPct'].forEach(id => document.getElementById(id).textContent = '-');
+        return null;
+      }
+      const newAvg = totalA / totalQ;
+      document.getElementById('resNewAvg').textContent = fmt(newAvg);
+      document.getElementById('resTotalQty').textContent = totalQ.toLocaleString('ko-KR', { maximumFractionDigits: 4 });
+      document.getElementById('resTotalAmt').textContent = fmt(totalA);
+
+      if (ap > 0 && newAvg > ap) {
+        const needUp = ((newAvg - ap) / ap) * 100;
+        document.getElementById('resNeedUp').textContent = '+' + needUp.toFixed(1) + '%';
+      } else {
+        document.getElementById('resNeedUp').textContent = '0.0%';
+      }
+      if (cp > 0 && newAvg < cp) {
+        const drop = ((cp - newAvg) / cp) * 100;
+        document.getElementById('resDropPct').textContent = '-' + drop.toFixed(1) + '%';
+      } else {
+        document.getElementById('resDropPct').textContent = '0.0%';
+      }
+      return { newAvg, totalQ, totalA, cp, ap };
+    }
+
+    function calcTarget() {
+      const buy = parseFloat(document.getElementById('tBuy').value) || 0;
+      const qty = parseFloat(document.getElementById('tQty').value) || 0;
+      const sell = parseFloat(document.getElementById('tSell').value) || 0;
+      const fee = parseFloat(document.getElementById('tFee').value) || 0;
+      if (buy <= 0 || qty <= 0 || sell <= 0) {
+        ['tNetProfit', 'tNetPct', 'tFinalAmt'].forEach(id => document.getElementById(id).textContent = '-');
+        return;
+      }
+      const buyAmt = buy * qty;
+      const sellAmt = sell * qty * (1 - fee);
+      const profit = sellAmt - buyAmt;
+      const pct = (profit / buyAmt) * 100;
+      const elP = document.getElementById('tNetProfit');
+      const elPct = document.getElementById('tNetPct');
+      elP.textContent = (profit >= 0 ? '+' : '') + fmt(profit);
+      elP.style.color = profit >= 0 ? 'var(--accent-2)' : 'var(--danger)';
+      elPct.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%';
+      elPct.className = 'stat-val ' + (pct >= 0 ? 'up' : 'down');
+      document.getElementById('tFinalAmt').textContent = fmt(sellAmt);
+    }
+
+    function saveMemo() {
+      const res = calcAvg();
+      if (!res) return alert('먼저 현재 보유와 추가 매수 금액을 입력해 주세요.');
+      const name = document.getElementById('avgName').value.trim() || '종목 미지정';
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      list.unshift({
+        name,
+        newAvg: fmt(res.newAvg),
+        totalQ: res.totalQ,
+        totalA: fmt(res.totalA),
+        date: new Date().toLocaleDateString('ko-KR')
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 20)));
+      alert('저장됐어요! [저장 기록] 탭에서 확인할 수 있습니다.');
+    }
+
+    function renderMemos() {
+      const box = document.getElementById('memoList');
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      if (!list.length) {
+        box.innerHTML = '<div style="color:#64748b;font-size:13px;text-align:center;padding:20px 0;">저장된 기록이 아직 없어요.</div>';
+        return;
+      }
+      box.innerHTML = list.map((m, idx) => `
+        <div class="memo-item">
+          <div>
+            <div class="memo-title">${m.name}</div>
+            <div class="memo-sub">예상 평단 ${m.newAvg} · ${m.totalQ}주/개 · ${m.totalA} (${m.date})</div>
+          </div>
+          <button class="btn-ghost" onclick="delMemo(${idx})">삭제</button>
+        </div>
+      `).join('');
+    }
+
+    function delMemo(idx) {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      list.splice(idx, 1);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderMemos();
+    }
+
+    function clearMemos() {
+      localStorage.removeItem(STORAGE_KEY);
+      renderMemos();
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
