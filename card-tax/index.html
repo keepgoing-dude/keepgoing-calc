@@ -496,7 +496,7 @@
         el.innerHTML = '+' + won(g) + '<small>총 ' + won(x.v.final) + '</small>';
       } else {
         el.className = 'cmp-plus zero';
-        el.innerHTML = '0원<small>' + (r.leftRoom <= 0 ? '한도 소진' : '변화 없음') + '</small>';
+        el.innerHTML = '0원<small>' + (r.total < r.threshold ? '문턱 미달' : (r.leftRoom <= 0 ? '한도 소진' : '변화 없음')) + '</small>';
       }
     });
 
@@ -505,7 +505,12 @@
     const spread = Math.max(...gains) - Math.min(...gains);
     const bestIdx = gains.indexOf(best);
     if (best <= 0) {
-      note.innerHTML = '이미 기본한도를 채워서 더 써도 공제가 늘지 않아요. 남은 건 전통시장·대중교통 추가한도뿐입니다.';
+      if (r.total < r.threshold) {
+        note.innerHTML = '아직 문턱까지 <b style="color:var(--text)">' + won(r.threshold - r.total) +
+          '</b> 남아서 더 써도 공제는 0원이에요. 문턱을 넘는 순간부터 공제가 불습니다.';
+      } else {
+        note.innerHTML = '이미 기본한도를 채워서 더 써도 공제가 늘지 않아요. 남은 건 전통시장·대중교통 추가한도뿐입니다.';
+      }
     } else if (spread < 1000) {
       note.innerHTML = '아직 <b style="color:var(--text)">신용카드만으로 총급여 25%를 못 넘겨서</b>, 문턱을 넘기 전까지는 어느 카드로 써도 공제가 똑같이 늘어요.';
     } else {
