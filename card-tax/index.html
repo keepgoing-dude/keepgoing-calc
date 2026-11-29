@@ -323,6 +323,13 @@
   const nf = new Intl.NumberFormat('ko-KR');
   const won = (v) => nf.format(Math.round(v)) + '원';
 
+  // 받침 유무에 따라 '로' / '으로'
+  function ro(word) {
+    const code = word.charCodeAt(word.length - 1) - 0xAC00;
+    const hasJong = code >= 0 && code % 28 !== 0;
+    return word + (hasJong ? '으로' : '로');
+  }
+
   function toWon(id) {
     const el = document.getElementById(id);
     const v = parseFloat(String(el.value).replace(/,/g, ''));
@@ -505,7 +512,7 @@
       const name = variants[bestIdx].name;
       const diff = best - gCredit;
       const tax = diff * 0.15 / W;
-      note.innerHTML = '<b style="color:var(--good)">' + name + '</b>로 쓰는 게 가장 유리해요. 공제 ' + won(best) +
+      note.innerHTML = '<b style="color:var(--good)">' + name + '</b>' + ro(name).slice(name.length) + ' 쓰는 게 가장 유리해요. 공제 ' + won(best) +
         (diff > 0 ? ', 신용카드보다 세금 약 ' + tax.toFixed(1) + '만원 더 돌려받습니다(소득세율 15% 가정).' : ' 늘어납니다.');
     }
   }
