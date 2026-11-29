@@ -494,19 +494,19 @@
     });
 
     // 안내 문구
-    const gCredit = gains[0], gDebit = gains[1];
+    const gCredit = gains[0];
     const spread = Math.max(...gains) - Math.min(...gains);
+    const bestIdx = gains.indexOf(best);
     if (best <= 0) {
       note.innerHTML = '이미 기본한도를 채워서 더 써도 공제가 늘지 않아요. 남은 건 전통시장·대중교통 추가한도뿐입니다.';
     } else if (spread < 1000) {
       note.innerHTML = '아직 <b style="color:var(--text)">신용카드만으로 총급여 25%를 못 넘겨서</b>, 문턱을 넘기 전까지는 어느 카드로 써도 공제가 똑같이 늘어요.';
-    } else if (gDebit > gCredit) {
-      const diff = gDebit - gCredit;
-      const tax = diff * 0.15 / W;
-      note.innerHTML = '체크·현금 <b style="color:var(--good)">30%</b>가 신용 15%의 두 배예요. 100만원을 체크로 쓰면 신용보다 공제 ' +
-        won(diff) + ', 세금은 약 ' + tax.toFixed(1) + '만원 더 돌려받아요(소득세율 15% 가정).';
     } else {
-      note.innerHTML = '공제액 차이가 거의 없어요. 카드 할인·적립 혜택이 좋은 쪽을 쓰면 됩니다.';
+      const name = variants[bestIdx].name;
+      const diff = best - gCredit;
+      const tax = diff * 0.15 / W;
+      note.innerHTML = '<b style="color:var(--good)">' + name + '</b>로 쓰는 게 가장 유리해요. 공제 ' + won(best) +
+        (diff > 0 ? ', 신용카드보다 세금 약 ' + tax.toFixed(1) + '만원 더 돌려받습니다(소득세율 15% 가정).' : ' 늘어납니다.');
     }
   }
 
