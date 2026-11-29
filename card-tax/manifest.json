@@ -1,0 +1,15 @@
+{
+  "name": "연말정산 카드 공제 계산기 - 킵고잉",
+  "short_name": "카드 공제 계산기",
+  "description": "2026년 연말정산 신용카드·체크카드 소득공제 25% 문턱, 자녀 수별 한도, 12월 결제수단 비교 계산기",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
